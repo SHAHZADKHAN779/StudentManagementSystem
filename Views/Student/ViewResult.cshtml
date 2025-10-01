@@ -1,0 +1,14 @@
+﻿@model StudentManagementSystem.Models.Result
+
+<h2>Your Result 📋</h2>
+
+@if (Model != null)
+{
+    <p><strong>Student Name:</strong> @Model.Student.Name</p>
+    <p><strong>Roll Number:</strong> @Model.Student.RollNumber</p>
+    <p><strong>Marks Obtained:</strong> @Model.MarksObtained / @Model.TotalMarks</p>
+}
+else
+{
+    <p>No result available yet.</p>
+}

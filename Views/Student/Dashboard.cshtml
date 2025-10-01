@@ -1,0 +1,15 @@
+﻿@model StudentManagementSystem.Models.Student
+
+<h2>Welcome Student</h2>
+
+@if (Model != null)
+{
+    <p><strong>Name:</strong> @Model.Name</p>
+    <p><strong>Roll No:</strong> @Model.RollNumber</p>
+    <p><strong>Class:</strong> @Model.Class</p>
+    <p><strong>Date of Birth:</strong> @Model.DateOfBirth.ToShortDateString()</p>
+}
+else
+{
+    <p>No student profile found.</p>
+}

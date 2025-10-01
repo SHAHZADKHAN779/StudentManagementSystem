@@ -1,0 +1,26 @@
+﻿@model List<StudentManagementSystem.Models.Student>
+
+<h2>Upload / Edit Results</h2>
+<table class="table">
+    <tr>
+        <th>Name</th>
+        <th>Roll Number</th>
+        <th>Class</th>
+        <th>Marks Obtained</th>
+        <th>Action</th></tr>
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.Name</td>
+            <td>@s.RollNumber</td>
+            <td>@s.Class</td>
+            <td>
+                <form asp-action="UploadResult" method="post" class="d-flex">
+                    <input type="hidden" name="studentId" value="@s.Id" />
+                    <input type="number" name="marksObtained" class="form-control" value="@(s.Result?.MarksObtained ?? 0)" />
+                    <button type="submit" class="btn btn-primary ms-2">Save</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
