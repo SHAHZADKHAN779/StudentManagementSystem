@@ -83,6 +83,8 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+// to redirect Root URL to Login Page
+app.MapGet("/", () => Results.Redirect("/Identity/Account/Login"));
 app.MapRazorPages();
 
 app.Run();

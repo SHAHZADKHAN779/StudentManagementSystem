@@ -1,0 +1,31 @@
+﻿@model IEnumerable<StudentManagementSystem.Models.Teacher>
+
+@{
+    ViewData["Title"] = "Manage Teachers";
+}
+
+<h2>All Teachers</h2>
+
+<a href="/Teacher/Create">Add New Teacher</a>
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Subject</th>
+        <th>Actions</th>
+    </tr>
+    @foreach (var t in Model)
+    {
+        <tr>
+            <td>@t.Id</td>
+            <td>@t.Name</td>
+            <td>@t.Email</td>
+            <td>@t.Subject</td>
+            <td>
+                <a href="/Teacher/Edit/@t.Id">Edit</a> |
+                <a href="/Teacher/Delete/@t.Id">Delete</a>
+            </td>
+        </tr>
+    }
+</table>

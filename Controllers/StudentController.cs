@@ -5,107 +5,129 @@ using Microsoft.EntityFrameworkCore;
 using StudentManagementSystem.Data;
 using StudentManagementSystem.Models;
 
-public class StudentController : Controller
+namespace StudentManagementSystem.Controllers
 {
-	private readonly ApplicationDbContext _context;
-	private readonly UserManager<IdentityUser> _userManager; // <- add this
-
-	public StudentController(ApplicationDbContext context, UserManager<IdentityUser> userManager)
+	[Authorize(Roles = "Admin,Teacher,Student")]
+	public class StudentController : Controller
 	{
-		_context = context;
-		_userManager = userManager;  // <- assign
-	}
+		private readonly ApplicationDbContext _context;
+		private readonly UserManager<IdentityUser> _userManager;
 
-	[Authorize(Roles = "Student")]
-	public async Task<IActionResult> Dashboard()
-	{
-		var user = await _userManager.GetUserAsync(User);
-		var student = await _context.Students.FirstOrDefaultAsync(s => s.UserId == user.Id);
-
-		if (student == null)
-			return Content("No profile found for this student.");
-
-		return View(student);
-	}
-
-
-	// List of Students
-	[Authorize(Roles = "Admin,Teacher")]
-	public IActionResult Index()
-	{
-		var students = _context.Students.ToList();
-		return View(students);
-	}
-
-	// Add Student (GET)
-	[Authorize(Roles = "Admin,Teacher")]
-	public IActionResult Create()
-	{
-		return View();
-	}
-
-	// Add Student (POST)
-	[HttpPost]
-	[Authorize(Roles = "Admin,Teacher")]
-	public IActionResult Create(Student student)
-	{
-		if (ModelState.IsValid)
+		public StudentController(ApplicationDbContext context, UserManager<IdentityUser> userManager)
 		{
+			_context = context;
+			_userManager = userManager;
+		}
+
+		// ✅ Student Dashboard
+		[Authorize(Roles = "Student")]
+		public async Task<IActionResult> Dashboard()
+		{
+			var user = await _userManager.GetUserAsync(User);
+			var student = await _context.Students.FirstOrDefaultAsync(s => s.UserId == user.Id);
+
+			if (student == null)
+			{
+				return Content("No profile found for this student.");
+			}
+
+			return View(student);
+		}
+
+		// ✅ Student List
+		[Authorize(Roles = "Admin,Teacher")]
+		public IActionResult Index()
+		{
+			var students = _context.Students.ToList();
+			return View(students);
+		}
+
+		// GET: Create Student
+		public IActionResult Create()
+		{
+			ViewBag.Users = _userManager.Users.ToList();
+			return View();
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Create(Student student, string userId)
+		{
+			if (!ModelState.IsValid)
+			{
+				ViewBag.Users = _userManager.Users.ToList();
+				return View(student);
+			}
+
+			// Student ko IdentityUser se link karo
+			var user = await _userManager.FindByIdAsync(userId);
+			if (user == null)
+			{
+				ModelState.AddModelError("", "Invalid user selected");
+				ViewBag.Users = _userManager.Users.ToList();
+				return View(student);
+			}
+
+			student.UserId = user.Id;
 			_context.Students.Add(student);
-			_context.SaveChanges();
-			return RedirectToAction("Index");
+			await _context.SaveChangesAsync();
+
+			// ✅ Role assign karo
+			await _userManager.AddToRoleAsync(user, "Student");
+
+			return RedirectToAction(nameof(Index));
 		}
-		return View(student);
-	}
 
-	// Edit Student
-	[Authorize(Roles = "Admin,Teacher")]
-	public IActionResult Edit(int id)
-	{
-		var student = _context.Students.Find(id);
-		if (student == null) return NotFound();
-		return View(student);
-	}
 
-	[HttpPost]
-	[Authorize(Roles = "Admin,Teacher")]
-	public IActionResult Edit(Student student)
-	{
-		if (ModelState.IsValid)
+		// ✅ Edit Student
+		[Authorize(Roles = "Admin,Teacher")]
+		public IActionResult Edit(int id)
 		{
-			_context.Students.Update(student);
+			var student = _context.Students.Find(id);
+			if (student == null) return NotFound();
+			return View(student);
+		}
+
+		[HttpPost]
+		[Authorize(Roles = "Admin,Teacher")]
+		public IActionResult Edit(Student student)
+		{
+			if (ModelState.IsValid)
+			{
+				_context.Students.Update(student);
+				_context.SaveChanges();
+				return RedirectToAction("Index");
+			}
+			return View(student);
+		}
+
+		// ✅ Delete Student
+		[Authorize(Roles = "Admin")]
+		public IActionResult Delete(int id)
+		{
+			var student = _context.Students.Find(id);
+			if (student == null) return NotFound();
+
+			_context.Students.Remove(student);
 			_context.SaveChanges();
 			return RedirectToAction("Index");
 		}
-		return View(student);
+
+		// ✅ Student apna result dekhe
+		[Authorize(Roles = "Student")]
+		public async Task<IActionResult> ViewResult()
+		{
+			var user = await _userManager.GetUserAsync(User);
+			var student = await _context.Students.FirstOrDefaultAsync(s => s.UserId == user.Id);
+
+			if (student == null)
+				return Content("No student record found.");
+
+			var result = await _context.Results
+									   .Include(r => r.Student)
+									   .FirstOrDefaultAsync(r => r.StudentId == student.Id);
+
+			return View(result);
+		}
 	}
-
-	// Delete Student
-	[Authorize(Roles = "Admin")]
-	public IActionResult Delete(int id)
-	{
-		var student = _context.Students.Find(id);
-		if (student == null) return NotFound();
-
-		_context.Students.Remove(student);
-		_context.SaveChanges();
-		return RedirectToAction("Index");
-	}
-
-	// View own result
-	public async Task<IActionResult> ViewResult()
-	{
-		var user = await _userManager.GetUserAsync(User);
-		var student = await _context.Students.FirstOrDefaultAsync(s => s.UserId == user.Id);
-
-		if (student == null)
-			return Content("No student record found.");
-
-		var result = await _context.Results
-								   .Include(r => r.Student)
-								   .FirstOrDefaultAsync(r => r.StudentId == student.Id);
-
-		return View(result);
-	}
-
 }

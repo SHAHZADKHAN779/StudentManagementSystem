@@ -1,0 +1,36 @@
+﻿@model StudentManagementSystem.Models.Teacher 
+
+@{
+    ViewData["Title"] = "Add Teacher";
+}
+
+<h2>Add New Teacher</h2>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label>Name</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label>Subject</label>
+        <input asp-for="Subject" class="form-control" />
+        <span asp-validation-for="Subject" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+    <label>User Email</label>
+    <select asp-for="UserId" class="form-control">
+        <option value="">-- Select User --</option>
+        @foreach (var user in ViewBag.Users)
+        {
+            <option value="@user.Id">@user.Email</option>
+        }
+    </select>
+    <span asp-validation-for="UserId" class="text-danger"></span>
+</div>
+
+
+    <button type="submit" class="btn btn-primary">Add Teacher</button>
+</form>
