@@ -35,6 +35,7 @@ namespace StudentManagementSystem.Controllers
 		}
 
 		// ✅ Student List
+		
 		[Authorize(Roles = "Admin,Teacher")]
 		public IActionResult Index()
 		{

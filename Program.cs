@@ -15,8 +15,25 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
 	.AddRoles<IdentityRole>()
 	.AddEntityFrameworkStores<ApplicationDbContext>();
 
+async Task CreateRoles(IApplicationBuilder app)
+{
+	using (var scope = app.ApplicationServices.CreateScope())
+	{
+		var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+		string[] roles = { "Admin", "Teacher", "Student" };
+
+		foreach (var role in roles)
+		{
+			if (!await roleManager.RoleExistsAsync(role))
+			{
+				await roleManager.CreateAsync(new IdentityRole(role));
+			}
+		}
+	}
+}
 
 var app = builder.Build();
+await CreateRoles(app);
 
 // ---- Create Roles Automatically ----
 using (var scope = app.Services.CreateScope())
